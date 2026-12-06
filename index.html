@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>STARS MARKET</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b0c14;
+      --card: #151726;
+      --card-2: #1d2034;
+      --blue: #2563eb;
+      --purple: #7c3aed;
+      --gold: #facc15;
+      --text: #ffffff;
+      --muted: #949bb8;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 96px; }
+
+    /* Kirish ekrani */
+    #splash {
+      position: fixed; inset: 0; z-index: 200;
+      background: radial-gradient(circle at 50% 35%, #26184b 0%, #090a11 72%);
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      padding: 64px 20px 36px; text-align: center;
+    }
+    .emblem {
+      width: 268px; height: 268px; border-radius: 50%;
+      border: 4px solid #eab308;
+      box-shadow: 0 0 42px rgba(124, 58, 237, 0.78), inset 0 0 24px rgba(250, 204, 21, 0.35);
+      background: radial-gradient(circle at top, #221c44, #0c0d18 75%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .emblem .top-icons { font-size: 28px; margin-bottom: 6px; }
+    .emblem .brand {
+      font-size: 28px; font-weight: 900; letter-spacing: 0.5px; line-height: 1.05;
+      background: linear-gradient(180deg, #fff7b2, #f59e0b);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .emblem .sub { font-size: 10px; font-weight: 700; color: #f8fafc; margin-top: 8px; letter-spacing: 0.4px; }
+    .emblem .tags { font-size: 9px; color: #cbd5e1; margin-top: 3px; }
+    .enter-btn {
+      width: 100%; max-width: 380px; padding: 16px; border: none; border-radius: 16px;
+      background: linear-gradient(90deg, #facc15, #eab308); color: #111827;
+      font-size: 17px; font-weight: 800; cursor: pointer;
+    }
+
+    /* Asosiy konteyner */
+    .wrap { display: none; padding: 14px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .topbar small { color: var(--muted); font-size: 13px; display: block; }
+    .topbar h2 { font-size: 18px; margin-top: 2px; }
+    .id-badge { font-size: 12px; color: var(--muted); background: var(--card); padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); }
+
+    .balance-box {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-radius: 18px; padding: 18px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .balance-box small { font-size: 11px; letter-spacing: 0.6px; opacity: 0.9; font-weight: 700; }
+    .balance-box .bal-val { font-size: 28px; font-weight: 800; margin: 4px 0 12px; }
+    .topup-pill {
+      background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.14);
+      padding: 8px 13px; border-radius: 18px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .topup-pill.active-tab {
+      background: var(--purple); border-color: var(--purple); font-weight: 700;
+    }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .tile {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 15px; cursor: pointer; text-align: left;
+    }
+    .tile .ico { font-size: 22px; margin-bottom: 8px; display: block; }
+    .tile b { font-size: 15px; display: block; margin-bottom: 3px; }
+    .tile span { font-size: 12px; color: var(--muted); }
+
+    .row-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .row-card h4 { font-size: 14px; margin-bottom: 3px; }
+    .row-card p { font-size: 12px; color: var(--muted); }
+
+    .page { display: none; }
+    .page.active { display: block; }
+    .sec-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .sec-sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+
+    .field {
+      width: 100%; background: var(--card); color: #fff; border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-bottom: 12px;
+    }
+    .plan-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; cursor: pointer;
+    }
+    .plan-card.active { border-color: var(--purple); background: rgba(124, 58, 237, 0.18); }
+    .plan-card b { display: block; font-size: 14px; }
+    .plan-card span { font-size: 12px; color: var(--muted); }
+
+    .btn-main {
+      width: 100%; padding: 15px; border: none; border-radius: 14px;
+      background: var(--blue); color: #fff; font-size: 15px; font-weight: 700;
+      cursor: pointer; margin-top: 6px;
+    }
+    .btn-rent {
+      background: var(--purple); color: #fff; border: none; border-radius: 10px;
+      padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .chip {
+      display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 8px;
+      background: var(--card-2); color: #cbd5e1; margin-top: 6px; margin-right: 4px;
+    }
+
+    /* Profil */
+    .prof-head {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+    }
+    .avatar {
+      width: 52px; height: 52px; border-radius: 50%; background: var(--card-2);
+      display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700;
+    }
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .stat-box small { font-size: 11px; color: var(--muted); display: block; }
+    .stat-box b { font-size: 18px; margin-top: 4px; display: block; }
+
+    /* Pastki menyu */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+      background: #111320; border-top: 1px solid var(--border);
+      display: none; justify-content: space-around; align-items: center;
+      padding: 8px 6px 14px;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 11px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .nav-btn.active { color: #60a5fa; font-weight: 700; }
+    .nav-btn span { font-size: 18px; }
+    .rent-pill {
+      background: linear-gradient(90deg, #facc15, #eab308); color: #111827;
+      border: none; border-radius: 14px; padding: 8px 12px; font-size: 11px; font-weight: 800;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Kirish ekrani -->
+  <div id="splash">
+    <div></div>
+    <div class="emblem">
+      <div class="top-icons">💎🛒⭐</div>
+      <div class="brand">STARS<br>MARKET</div>
+      <div class="sub">TELEGRAM XIZMATLARI BOZORI</div>
+      <div class="tags">STARS • PREMIUM • NFT • IJARASI</div>
+    </div>
+    <button class="enter-btn" onclick="openMain()">Kirish</button>
+  </div>
+
+  <!-- Asosiy ilova -->
+  <div class="wrap" id="mainWrap">
+    <div class="topbar">
+      <div>
+        <small>Assalomu alaykum,</small>
+        <h2 id="helloName">7</h2>
+      </div>
+      <div class="id-badge" id="topId">ID: 8123445243</div>
+    </div>
+
+    <!-- Bosh sahifa -->
+    <div id="page-home" class="page active">
+      <div class="balance-box">
+        <div>
+          <small>BALANS</small>
+          <div class="bal-val" id="balText">0 so'm</div>
+          <button class="topup-pill" onclick="requestTopup()">To'ldirish →</button>
+        </div>
+        <div style="font-size:48px;">🛸💎</div>
+      </div>
+
+      <div class="grid2">
+        <div class="tile" onclick="goPage('stars', 'nav-stars')">
+          <span class="ico">⭐</span>
+          <b>Stars</b>
+          <span>Telegram Stars</span>
+        </div>
+        <div class="tile" onclick="goPage('premium', 'nav-premium')">
+          <span class="ico">👑</span>
+          <b>Premium</b>
+          <span>1-12 oy</span>
+        </div>
+        <div class="tile" onclick="goPage('gifts', 'nav-gifts')">
+          <span class="ico">🎁</span>
+          <b>TG Gifts</b>
+          <span>Bot orqali</span>
+        </div>
+        <div class="tile" onclick="goPage('profile', 'nav-profile')">
+          <span class="ico">👥</span>
+          <b>Referal</b>
+          <span>Do'stlarni taklif</span>
+        </div>
+      </div>
+
+      <div class="row-card" onclick="goPage('numbers', null)" style="cursor:pointer;">
+        <div>
+          <h4>📱 Virtual raqam</h4>
+          <p>Telegram uchun raqam, SMS kod avtomatik keladi</p>
+        </div>
+        <span>›</span>
+      </div>
+
+      <div class="row-card" onclick="goPage('extra', null)" style="cursor:pointer;">
+        <div>
+          <h4>🎮 O'yinlar (Donat)</h4>
+          <p>PUBG UC, Free Fire, MLBB va boshqalar</p>
+        </div>
+        <span>›</span>
+      </div>
+
+      <div class="row-card" onclick="goPage('rent', null)" style="cursor:pointer;">
+        <div>
+          <h4>🔑 Market — Ijara & NFT</h4>
+          <p>Telegram gifts, kolleksiya va NFT</p>
+        </div>
+        <span class="btn-rent">Ijara →</span>
+      </div>
+    </div>
+
+    <!-- Premium -->
+    <div id="page-premium" class="page">
+      <div class="sec-title">👑 Telegram Premium</div>
+      <div class="sec-sub">@USERNAME KIMGA</div>
+      <input class="field" id="premTarget" value="@boyerkak" placeholder="@username kiriting" />
+      <div class="grid2">
+        <div class="plan-card active" onclick="pickPlan(this, 'Premium 3 oy - 162 999 so\'m')">
+          <b>3 oy</b><span>162 999 so'm</span>
+        </div>
+        <div class="plan-card" onclick="pickPlan(this, 'Premium 6 oy - 212 999 so\'m')">
+          <b>6 oy</b><span>212 999 so'm</span>
+        </div>
+        <div class="plan-card" onclick="pickPlan(this, 'Premium 12 oy - 355 999 so\'m')">
+          <b>12 oy</b><span>355 999 so'm</span>
+        </div>
+      </div>
+      <button class="btn-main" onclick="submitOrder('Telegram Premium', document.getElementById('premTarget').value)">Buyurtma berish</button>
+    </div>
+
+    <!-- Stars -->
+    <div id="page-stars" class="page">
+      <div class="sec-title">⭐ Telegram Stars</div>
+      <div class="sec-sub">Qabul qiluvchi @username kiriting</div>
+      <input class="field" id="starsTarget" value="@boyerkak" placeholder="@username kiriting" />
+      <div class="grid2">
+        <div class="plan-card active" onclick="pickPlan(this, '50 Stars - 13 000 so\'m')">
+          <b>50 Stars</b><span>13 000 so'm</span>
+        </div>
+        <div class="plan-card" onclick="pickPlan(this, '100 Stars - 25 500 so\'m')">
+          <b>100 Stars</b><span>25 500 so'm</span>
+        </div>
+        <div class="plan-card" onclick="pickPlan(this, '500 Stars - 125 000 so\'m')">
+          <b>500 Stars</b><span>125 000 so'm</span>
+        </div>
+        <div class="plan-card" onclick="pickPlan(this, '1000 Stars - 248 000 so\'m')">
+          <b>1000 Stars</b><span>248 000 so'm</span>
+        </div>
+      </div>
+      <button class="btn-main" onclick="submitOrder('Telegram Stars', document.getElementById('starsTarget').value)">Stars sotib olish</button>
+    </div>
+
+    <!-- Gifts -->
+    <div id="page-gifts" class="page">
+      <div class="sec-title">🎁 Telegram Gifts</div>
+      <div class="sec-sub">NFT • Live Gifts</div>
+      <div class="row-card"><div><h4>💖 Yurak</h4><p>3 000 so'm</p></div><button class="btn-rent" onclick="quickOrder('Gift: Yurak (3 000 so\'m)')">Olish</button></div>
+      <div class="row-card"><div><h4>🧸 Ayiq</h4><p>3 000 so'm</p></div><button class="btn-rent" onclick="quickOrder('Gift: Ayiq (3 000 so\'m)')">Olish</button></div>
+      <div class="row-card"><div><h4>🎁 Quti</h4><p>5 000 so'm</p></div><button class="btn-rent" onclick="quickOrder('Gift: Quti (5 000 so\'m)')">Olish</button></div>
+      <div class="row-card"><div><h4>🌹 Atirgul</h4><p>5 000 so'm</p></div><button class="btn-rent" onclick="quickOrder('Gift: Atirgul (5 000 so\'m)')">Olish</button></div>
+      <div class="row-card"><div><h4>🎂 Tort</h4><p>9 500 so'm</p></div><button class="btn-rent" onclick="quickOrder('Gift: Tort (9 500 so\'m)')">Olish</button></div>
+    </div>
+
+    <!-- Virtual raqamlar -->
+    <div id="page-numbers" class="page">
+      <div class="sec-title">📱 Virtual raqamlar</div>
+      <div class="sec-sub">Telegram uchun raqam, SMS kod avtomatik keladi</div>
+
+      <input class="field" id="numComment" placeholder="Izoh yoki qaysi akkaunt uchunligini yozing (ixtiyoriy)" />
+
+      <div class="grid2">
+        <div class="plan-card active" onclick="pickPlan(this, 'Virtual raqam: AQSh (+1) - 18 000 so\'m')">
+          <b>🇺🇸 AQSh (+1)</b><span>18 000 so'm</span>
+        </div>
+        <div class="plan-card" onclick="pickPlan(this, 'Virtual raqam: Rossiya (+7) - 15 000 so\'m')">
+          <b>🇷🇺 Rossiya (+7)</b><span>15 000 so'm</span>
+        </div>
+        <div class="plan-card" onclick="pickPlan(this, 'Virtual raqam: Buyuk Britaniya (+44) - 24 000 so\'m')">
+          <b>🇬🇧 UK (+44)</b><span>24 000 so'm</span>
+        </div>
+        <div class="plan-card" onclick="pickPlan(this, 'Virtual raqam: Indoneziya (+62) - 12 000 so\'m')">
+          <b>🇮🇩 Indoneziya (+62)</b><span>12 000 so'm</span>
+        </div>
+      </div>
+
+      <button class="btn-main" onclick="submitOrder('Virtual raqam', document.getElementById('numComment').value || 'Standart raqam')">
+        Raqam buyurtma qilish
+      </button>
+    </div>
+
+    <!-- Rent / Ijara -->
+    <div id="page-rent" class="page">
+      <div class="sec-title">🔑 Ijara</div>
+      <div class="sec-sub">Aktivlarni vaqtinchalik ijaraga oling</div>
+
+      <div style="display:flex; gap:8px; overflow-x:auto; margin-bottom:10px; padding-bottom:4px;">
+        <button class="topup-pill active-tab" id="tab-all" onclick="filterRentCategory('all', this)">Hammasi</button>
+        <button class="topup-pill" id="tab-gifts" onclick="filterRentCategory('gifts', this)">🎁 Gifts</button>
+        <button class="topup-pill" id="tab-numbers" onclick="filterRentCategory('numbers', this)"># Numbers</button>
+        <button class="topup-pill" id="tab-usernames" onclick="filterRentCategory('usernames', this)">@ Username</button>
+        <button class="topup-pill" id="tab-mine" onclick="filterRentCategory('mine', this)">Mening</button>
+      </div>
+
+      <input class="field" id="rentSearch" oninput="applyRentSearch()" placeholder="Qidirish: nom, model, syr..." />
+
+      <div id="rentList">
+        <!-- @Username ijaralari -->
+        <div class="row-card rent-item" data-cat="usernames" data-search="@poebota username 1-180 kun">
+          <div>
+            <h4>@poebota</h4>
+            <p style="color:#60a5fa; font-weight:700;">3 545 so'm / kun</p>
+            <span class="chip">@ Username</span><span class="chip">1–180 kun</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: @poebota (3 545 so\'m/kun, 1-180 kun)')">Ijara</button>
+        </div>
+
+        <div class="row-card rent-item" data-cat="usernames" data-search="@podzalupnyi_tvorozhok username 1-180 kun">
+          <div>
+            <h4>@podzalupnyi_tvorozhok</h4>
+            <p style="color:#60a5fa; font-weight:700;">3 159 so'm / kun</p>
+            <span class="chip">@ Username</span><span class="chip">1–180 kun</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: @podzalupnyi_tvorozhok (3 159 so\'m/kun, 1-180 kun)')">Ijara</button>
+        </div>
+
+        <div class="row-card rent-item" data-cat="usernames" data-search="@podzalupnii_tvorozhog username 1-180 kun">
+          <div>
+            <h4>@podzalupnii_tvorozhog</h4>
+            <p style="color:#60a5fa; font-weight:700;">3 159 so'm / kun</p>
+            <span class="chip">@ Username</span><span class="chip">1–180 kun</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: @podzalupnii_tvorozhog (3 159 so\'m/kun, 1-180 kun)')">Ijara</button>
+        </div>
+
+        <div class="row-card rent-item" data-cat="usernames" data-search="@peacedatii username 1-180 kun">
+          <div>
+            <h4>@peacedatii</h4>
+            <p style="color:#60a5fa; font-weight:700;">2 607 so'm / kun</p>
+            <span class="chip">@ Username</span><span class="chip">1–180 kun</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: @peacedatii (2 607 so\'m/kun, 1-180 kun)')">Ijara</button>
+        </div>
+
+        <div class="row-card rent-item" data-cat="usernames" data-search="@peacedanushka username 1-180 kun">
+          <div>
+            <h4>@peacedanushka</h4>
+            <p style="color:#60a5fa; font-weight:700;">3 159 so'm / kun</p>
+            <span class="chip">@ Username</span><span class="chip">1–180 kun</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: @peacedanushka (3 159 so\'m/kun, 1-180 kun)')">Ijara</button>
+        </div>
+
+        <div class="row-card rent-item" data-cat="usernames" data-search="@news ankara username 1-180 kun">
+          <div>
+            <h4>@news ankara</h4>
+            <p style="color:#60a5fa; font-weight:700;">3 159 so'm / kun</p>
+            <span class="chip">@ Username</span><span class="chip">1–180 kun</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: @news ankara (3 159 so\'m/kun, 1-180 kun)')">Ijara</button>
+        </div>
+
+        <!-- Gifts ijaralari -->
+        <div class="row-card rent-item" data-cat="gifts" data-search="mirage lamp #69241 tulip petals light bulb 1-34 kun">
+          <div>
+            <h4>Mirage Lamp #69241</h4>
+            <p style="color:#60a5fa; font-weight:700;">4 752 so'm / kun</p>
+            <span class="chip">1–34 kun</span><span class="chip">Tulip Petals</span><span class="chip">Light Bulb</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: Mirage Lamp #69241 (4 752 so\'m/kun)')">Ijara</button>
+        </div>
+
+        <div class="row-card rent-item" data-cat="gifts" data-search="durov's glasses #619 finish line celtic cross 1-34 kun">
+          <div>
+            <h4>Durov's Glasses #619</h4>
+            <p style="color:#60a5fa; font-weight:700;">4 752 so'm / kun</p>
+            <span class="chip">1–34 kun</span><span class="chip">Finish Line</span><span class="chip">Celtic Cross</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: Durov\'s Glasses #619 (4 752 so\'m/kun)')">Ijara</button>
+        </div>
+
+        <div class="row-card rent-item" data-cat="gifts" data-search="sakura flower #74952 aster kitsune 2-34 kun">
+          <div>
+            <h4>Sakura Flower #74952</h4>
+            <p style="color:#60a5fa; font-weight:700;">4 752 so'm / kun</p>
+            <span class="chip">2–34 kun</span><span class="chip">Aster</span><span class="chip">Kitsune</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: Sakura Flower #74952 (4 752 so\'m/kun)')">Ijara</button>
+        </div>
+
+        <div class="row-card rent-item" data-cat="gifts" data-search="lol pop #56443 melon spin full moon 2-180 kun">
+          <div>
+            <h4>Lol Pop #56443</h4>
+            <p style="color:#60a5fa; font-weight:700;">475 so'm / kun</p>
+            <span class="chip">2–180 kun</span><span class="chip">Melon Spin</span><span class="chip">Full Moon</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: Lol Pop #56443 (475 so\'m/kun)')">Ijara</button>
+        </div>
+
+        <div class="row-card rent-item" data-cat="gifts" data-search="fresh socks #28358 heavy rain radar 1-180 kun">
+          <div>
+            <h4>Fresh Socks #28358</h4>
+            <p style="color:#60a5fa; font-weight:700;">475 so'm / kun</p>
+            <span class="chip">1–180 kun</span><span class="chip">Heavy Rain</span><span class="chip">Radar</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: Fresh Socks #28358 (475 so\'m/kun)')">Ijara</button>
+        </div>
+
+        <div class="row-card rent-item" data-cat="gifts" data-search="ice cream #9920">
+          <div>
+            <h4>Ice Cream #9920</h4>
+            <p style="color:#60a5fa; font-weight:700;">475 so'm / kun</p>
+            <span class="chip">Ijara</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: Ice Cream #9920 (475 so\'m/kun)')">Ijara</button>
+        </div>
+
+        <div class="row-card rent-item" data-cat="gifts" data-search="sharp tongue #5010 pepelicious human scull 1-3 kun">
+          <div>
+            <h4>Sharp Tongue #5010</h4>
+            <p style="color:#60a5fa; font-weight:700;">2 221 so'm / kun</p>
+            <span class="chip">1–3 kun</span><span class="chip">Pepelicious</span><span class="chip">Human Scull</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: Sharp Tongue #5010 (2 221 so\'m/kun)')">Ijara</button>
+        </div>
+
+        <div class="row-card rent-item" data-cat="gifts" data-search="ufc strike #2950 j. jones two katanas 1-34 kun">
+          <div>
+            <h4>UFC Strike #2950</h4>
+            <p style="color:#60a5fa; font-weight:700;">2 221 so'm / kun</p>
+            <span class="chip">1–34 kun</span><span class="chip">J. Jones</span><span class="chip">Two Katanas</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: UFC Strike #2950 (2 221 so\'m/kun)')">Ijara</button>
+        </div>
+
+        <div class="row-card rent-item" data-cat="gifts" data-search="moon pendant #76420 desert night crab 2-34 kun">
+          <div>
+            <h4>Moon Pendant #76420</h4>
+            <p style="color:#60a5fa; font-weight:700;">2 061 so'm / kun</p>
+            <span class="chip">2–34 kun</span><span class="chip">Desert Night</span><span class="chip">Crab</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: Moon Pendant #76420 (2 061 so\'m/kun)')">Ijara</button>
+        </div>
+
+        <div class="row-card rent-item" data-cat="gifts" data-search="b-day candle #162684 neon sign gift box 1-180 kun">
+          <div>
+            <h4>B-Day Candle #162684</h4>
+            <p style="color:#60a5fa; font-weight:700;">2 275 so'm / kun</p>
+            <span class="chip">1–180 kun</span><span class="chip">Neon Sign</span><span class="chip">Gift Box</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: B-Day Candle #162684 (2 275 so\'m/kun)')">Ijara</button>
+        </div>
+
+        <div class="row-card rent-item" data-cat="gifts" data-search="desk calendar #49858 fire path trophy 2-180 kun">
+          <div>
+            <h4>Desk Calendar #49858</h4>
+            <p style="color:#60a5fa; font-weight:700;">2 055 so'm / kun</p>
+            <span class="chip">2–180 kun</span><span class="chip">Fire Path</span><span class="chip">Trophy</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: Desk Calendar #49858 (2 055 so\'m/kun)')">Ijara</button>
+        </div>
+
+        <!-- Numbers ijaralari -->
+        <div class="row-card rent-item" data-cat="numbers" data-search="+888 virtual number raqam ijara">
+          <div>
+            <h4>+888 Anonymous Number</h4>
+            <p style="color:#60a5fa; font-weight:700;">4 500 so'm / kun</p>
+            <span class="chip"># Numbers</span><span class="chip">1–30 kun</span>
+          </div>
+          <button class="btn-rent" onclick="quickOrder('Ijara: +888 Anonymous Number (4 500 so\'m/kun)')">Ijara</button>
+        </div>
+      </div>
+
+      <div id="rentEmpty" style="display:none; text-align:center; padding:24px; color:var(--muted); font-size:13px;">
+        Hozircha mos ijara topilmadi.
+      </div>
+    </div>
+
+    <!-- Donat / O'yinlar -->
+    <div id="page-extra" class="page">
+      <div class="sec-title">🎮 O'yinlar (Donat)</div>
+      <div class="sec-sub">O'yin ID yoki server ma'lumotini kiriting</div>
+      <input class="field" id="extraInput" placeholder="O'yin ID yoki nick kiriting" />
+      <div class="grid2">
+        <div class="plan-card active" onclick="pickPlan(this, 'PUBG Mobile 60 UC')">
+          <b>PUBG UC</b><span>60 / 325 / 660 UC</span>
+        </div>
+        <div class="plan-card" onclick="pickPlan(this, 'Free Fire / MLBB Donat')">
+          <b>Free Fire / MLBB</b><span>Olmos / Paketlar</span>
+        </div>
+      </div>
+      <button class="btn-main" onclick="submitOrder('O\'yinlar (Donat)', document.getElementById('extraInput').value || 'Kiritilmagan')">Donat buyurtma qilish</button>
+    </div>
+
+    <!-- Profil -->
+    <div id="page-profile" class="page">
+      <div class="prof-head">
+        <div class="avatar">U</div>
+        <div>
+          <h3 id="profUsername">@boyerkak</h3>
+          <small style="color:var(--muted);" id="profUserId">ID: 8123445243</small>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box"><small>BALANS</small><b>0 so'm</b></div>
+        <div class="stat-box"><small>UMUMIY XARID</small><b>0 so'm</b></div>
+      </div>
+
+      <div class="row-card" onclick="requestTopup()" style="cursor:pointer;">
+        <div><h4>💳 Balansni to'ldirish</h4><p>Karta / Click / Payme</p></div><span>›</span>
+      </div>
+      <div class="row-card" onclick="copyInvite()" style="cursor:pointer;">
+        <div><h4>👥 Do'stlarni taklif qilish</h4><p>Referal havolani nusxalash</p></div><span>📋</span>
+      </div>
+      <div class="row-card" onclick="goPage('gifts', 'nav-gifts')" style="cursor:pointer;">
+        <div><h4>🎁 Mening giftlarim</h4><p>0 ta aktiv gift</p></div><span>›</span>
+      </div>
+      <div class="row-card" onclick="quickOrder('Buyurtmalar tarixini ko\'rish')" style="cursor:pointer;">
+        <div><h4>📋 Mening buyurtmalarim</h4><p>Barcha xaridlaringiz va ularning holati</p></div><span>›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pastki menyu -->
+  <div class="bottom-bar" id="bottomBar">
+    <button class="nav-btn active" id="nav-home" onclick="goPage('home', 'nav-home')"><span>🏠</span>Bosh sahifa</button>
+    <button class="nav-btn" id="nav-premium" onclick="goPage('premium', 'nav-premium')"><span>👑</span>Premium</button>
+    <button class="nav-btn" id="nav-stars" onclick="goPage('stars', 'nav-stars')"><span>⭐</span>Stars</button>
+    <button class="nav-btn" id="nav-gifts" onclick="goPage('gifts', 'nav-gifts')"><span>🎁</span>Gifts</button>
+    <button class="nav-btn" id="nav-profile" onclick="goPage('profile', 'nav-profile')"><span>👤</span>Profil</button>
+    <button class="rent-pill" onclick="goPage('rent', null)"><span>🔑</span>Rent</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    let currentPlan = "Premium 3 oy - 162 999 so'm";
+    let activeRentCat = 'all';
+    const tgUser = tg.initDataUnsafe?.user;
+
+    if (tgUser) {
+      if (tgUser.first_name) document.getElementById('helloName').innerText = tgUser.first_name;
+      if (tgUser.id) {
+        document.getElementById('topId').innerText = 'ID: ' + tgUser.id;
+        document.getElementById('profUserId').innerText = 'ID: ' + tgUser.id;
+      }
+      if (tgUser.username) {
+        document.getElementById('profUsername').innerText = '@' + tgUser.username;
+        document.getElementById('premTarget').value = '@' + tgUser.username;
+        document.getElementById('starsTarget').value = '@' + tgUser.username;
+      }
+    }
+
+    function openMain() {
+      document.getElementById('splash').style.display = 'none';
+      document.getElementById('mainWrap').style.display = 'block';
+      document.getElementById('bottomBar').style.display = 'flex';
+    }
+
+    function goPage(name, navId) {
+      openMain();
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const targetPage = document.getElementById('page-' + name);
+      if (targetPage) targetPage.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (navId) {
+        const navEl = document.getElementById(navId);
+        if (navEl) navEl.classList.add('active');
+      } else if (name === 'home') {
+        document.getElementById('nav-home')?.classList.add('active');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function pickPlan(card, text) {
+      card.parentElement.querySelectorAll('.plan-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      currentPlan = text;
+    }
+
+    function filterRentCategory(cat, btnEl) {
+      activeRentCat = cat;
+      document.querySelectorAll('#page-rent .topup-pill').forEach(b => b.classList.remove('active-tab'));
+      if (btnEl) btnEl.classList.add('active-tab');
+      applyRentSearch();
+    }
+
+    function applyRentSearch() {
+      const q = (document.getElementById('rentSearch')?.value || '').toLowerCase().trim();
+      let visibleCount = 0;
+
+      document.querySelectorAll('.rent-item').forEach(el => {
+        const cat = el.getAttribute('data-cat');
+        const txt = (el.getAttribute('data-search') || '') + ' ' + el.innerText.toLowerCase();
+        const catOk = (activeRentCat === 'all') || (activeRentCat !== 'mine' && cat === activeRentCat);
+        const searchOk = !q || txt.includes(q);
+        const show = catOk && searchOk;
+        el.style.display = show ? 'flex' : 'none';
+        if (show) visibleCount++;
+      });
+
+      const emptyBox = document.getElementById('rentEmpty');
+      if (emptyBox) emptyBox.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    function sendPayload(obj) {
+      if (tg && tg.initData) {
+        tg.sendData(JSON.stringify(obj));
+      } else {
+        alert("So'rov tayyorlandi:\n" + JSON.stringify(obj, null, 2));
+      }
+    }
+
+    function requestTopup() {
+      sendPayload({
+        action: "topup",
+        service: "Balansni to'ldirish",
+        plan: "Karta / Click / Payme",
+        target: tgUser?.username ? "@" + tgUser.username : "ID: " + (tgUser?.id || "8123445243")
+      });
+    }
+
+    function copyInvite() {
+      const uid = tgUser?.id || "8123445243";
+      const link = `https://t.me/StarsMarketBot?start=${uid}`;
+      navigator.clipboard?.writeText(link).catch(() => {});
+      if (tg && tg.showAlert) {
+        tg.showAlert("Referal havola nusxalandi:\n" + link);
+      } else {
+        alert("Referal havola nusxalandi:\n" + link);
+      }
+    }
+
+    function submitOrder(service, target) {
+      sendPayload({
+        action: "order",
+        service: service,
+        plan: currentPlan,
+        target: target || "@boyerkak"
+      });
+    }
+
+    function quickOrder(itemText) {
+      sendPayload({
+        action: "quick_order",
+        service: itemText,
+        plan: itemText,
+        target: tgUser?.username ? "@" + tgUser.username : "ID: " + (tgUser?.id || "8123445243")
+      });
+    }
+  </script>
+</body>
+</html>
